@@ -1,0 +1,2 @@
+pnpm --dir backend exec lint-staged
+# pnpm --dir frontend exec lint-staged

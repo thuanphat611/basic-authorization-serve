@@ -1,0 +1,17 @@
+{
+  "name": "basic-authorization-server",
+  "private": true,
+  "scripts": {
+    "prepare": "husky"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.9.0",
+      "onFail": "download"
+    }
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
+}
