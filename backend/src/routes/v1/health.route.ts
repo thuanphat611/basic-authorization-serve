@@ -1,16 +1,20 @@
 import { Router } from 'express';
 
+import { createSuccessResponse } from '../../utils/index.js';
+
 const healthRouter = Router();
 
 healthRouter.get('/', (_req, res) => {
-  res.status(200).json({
-    success: true,
-    data: {
+  const response = createSuccessResponse({
+    message: 'Server is healthy.',
+    payload: {
       status: 'OK',
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),
     },
   });
+
+  res.status(response.code).json(response.body);
 });
 
 export default healthRouter;
