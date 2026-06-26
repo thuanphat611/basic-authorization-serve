@@ -8,7 +8,8 @@ const schema = Joi.object({
 
   PORT: Joi.number().port().default(3000),
 
-  CLIENT_URL: Joi.string().uri().required(),
+  CORS_ORIGINS: Joi.string().required(),
+  CORS_MAX_AGE: Joi.number().default(86400),
 
   DB_HOST: Joi.string().required(),
   DB_PORT: Joi.number().port().required().default(5432),
@@ -43,7 +44,12 @@ const envConfig = Object.freeze({
 
   port: validatedEnv.PORT as number,
 
-  clientUrl: validatedEnv.CLIENT_URL as string,
+  cors: {
+    allowedOrigins: validatedEnv.CORS_ORIGINS.split(',').map((origin: string) =>
+      origin.trim(),
+    ) as string[],
+    maxAge: validatedEnv.CORS_MAX_AGE as number,
+  },
 
   database: {
     host: validatedEnv.DB_HOST as string,
