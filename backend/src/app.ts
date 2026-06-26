@@ -1,17 +1,13 @@
 import express from 'express';
-import dotenv from 'dotenv';
+import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import cors from 'cors';
 
-dotenv.config();
+import v1Router from './routes/v1/index.js';
 
 const app = express();
 
-const PORT = Number(process.env.PORT) || 3000;
-
 app.use(helmet());
-app.use(morgan('dev'));
 
 app.use(
   cors({
@@ -19,6 +15,10 @@ app.use(
     credentials: true,
   }),
 );
+
+if (process.env.NODE_ENV !== 'production') {
+  app.use(morgan('dev'));
+}
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -30,6 +30,6 @@ app.get('/', (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+app.use('/api/v1', v1Router);
+
+export default app;
