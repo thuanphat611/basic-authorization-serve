@@ -1,7 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/client.js';
+import { PrismaClient } from '@generated/prisma/client.js';
 
-import { envConfig } from '../config/index.js';
+import { envConfig } from '@config/index.js';
 
 const globalForPrisma = globalThis as {
   prisma?: PrismaClient;

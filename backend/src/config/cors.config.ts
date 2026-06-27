@@ -1,6 +1,6 @@
 import type { CorsOptions } from 'cors';
 
-import envConfig from './env.config.js';
+import envConfig from '@config/env.config.js';
 
 const corsConfig: CorsOptions = {
   origin(origin, callback) {

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { createSuccessResponse } from '../../utils/index.js';
+import { createSuccessResponse } from '@utils/index.js';
 
 const healthRouter = Router();
 

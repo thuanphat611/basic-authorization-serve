@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { ObjectSchema } from 'joi';
 
-import { HTTP_STATUS, createFailResponse } from '../utils/index.js';
+import { HTTP_STATUS, createFailResponse } from '@utils/index.js';
 
 const validateRequest =
   (schema: ObjectSchema) =>

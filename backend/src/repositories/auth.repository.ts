@@ -1,4 +1,4 @@
-import { prisma } from '../libs/index.js';
+import { prisma } from '@libs/index.js';
 
 interface CreateUserParams {
   email: string;

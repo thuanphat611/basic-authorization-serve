@@ -1,4 +1,4 @@
-import type { ApiError, ApiResponse } from '../types/index.js';
+import type { ApiError, ApiResponse } from '@app-types/index.js';
 
 import { HTTP_STATUS } from './constants.js';
 

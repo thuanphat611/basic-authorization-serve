@@ -1,10 +1,10 @@
-import { authRepository } from '../repositories/index.js';
+import { authRepository } from '@repositories/index.js';
 import {
   HTTP_STATUS,
   createFailResponse,
   createSuccessResponse,
   hashPassword,
-} from '../utils/index.js';
+} from '@utils/index.js';
 
 interface RegisterParams {
   email: string;

@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 
-import { authService } from '../services/index.js';
+import { authService } from '@services/index.js';
 
 const register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
