@@ -1,18 +1,24 @@
-import type { ApiResponse } from '../types/index.ts';
+import type { ApiError, ApiResponse } from '../types/index.js';
 
 import { HTTP_STATUS } from './constants.js';
 
-interface ResponseOptions<T> {
+interface SuccessResponseOptions<T> {
   code?: number;
   message: string;
   payload?: T;
 }
 
+interface FailResponseOptions {
+  code?: number;
+  message: string;
+  errors?: ApiError[];
+}
+
 export const createSuccessResponse = <T>({
   code = HTTP_STATUS.OK,
   message,
-  payload = undefined as T,
-}: ResponseOptions<T>) => {
+  payload,
+}: SuccessResponseOptions<T>) => {
   return {
     code,
     body: {
@@ -23,17 +29,17 @@ export const createSuccessResponse = <T>({
   };
 };
 
-export const createFailResponse = <T = undefined>({
+export const createFailResponse = ({
   code = HTTP_STATUS.INTERNAL_SERVER_ERROR,
   message,
-  payload = undefined as T,
-}: ResponseOptions<T>) => {
+  errors,
+}: FailResponseOptions) => {
   return {
     code,
     body: {
       success: false,
       message,
-      payload,
-    } satisfies ApiResponse<T>,
+      errors,
+    } satisfies ApiResponse,
   };
 };

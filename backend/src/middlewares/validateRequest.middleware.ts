@@ -17,13 +17,11 @@ const validateRequest =
         createFailResponse({
           code: HTTP_STATUS.BAD_REQUEST,
           message: 'Validation failed.',
-          payload: {
-            errors: error.details.map((detail) => ({
-              field: detail.path.join('.'),
-              message: detail.message,
-            })),
-          },
-        }),
+          errors: error.details.map((detail) => ({
+            field: detail.path.join('.'),
+            message: detail.message,
+          })),
+        }).body,
       );
 
       return;
