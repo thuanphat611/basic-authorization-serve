@@ -3,7 +3,7 @@ import type { ObjectSchema } from 'joi';
 
 import { HTTP_STATUS, createFailResponse } from '@utils/index.js';
 
-const validateRequest =
+const validateRequestMiddleware =
   (schema: ObjectSchema) =>
   (req: Request, res: Response, next: NextFunction): void => {
     const { error, value } = schema.validate(req.body, {
@@ -32,4 +32,4 @@ const validateRequest =
     next();
   };
 
-export default validateRequest;
+export default validateRequestMiddleware;
