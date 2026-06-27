@@ -36,10 +36,17 @@ const refresh = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const getMe = async (req: Request, res: Response) => {
+  const response = await authService.getMe(req.user!.sub);
+
+  res.status(response.code).json(response.body);
+};
+
 const authController = {
   register,
   login,
   refresh,
+  getMe,
 };
 
 export default authController;

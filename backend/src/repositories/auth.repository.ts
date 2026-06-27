@@ -137,10 +137,19 @@ const updateRefreshToken = async ({
   });
 };
 
+const getUserById = async (userId: string) => {
+  return prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+};
+
 const authRepository = {
   findUserByEmail,
   findUserByUsername,
   createUser,
+  getUserById,
   updateLastLogin,
   saveRefreshToken,
   findRefreshToken,

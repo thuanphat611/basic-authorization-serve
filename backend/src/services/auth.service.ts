@@ -177,10 +177,24 @@ const refresh = async (refreshToken: string, userAgent: userAgentInfo) => {
   });
 };
 
+const getMe = async (userId: string) => {
+  const user = await authRepository.getUserById(userId);
+
+  return createSuccessResponse({
+    message: 'User profile.',
+    payload: {
+      id: user!.id,
+      email: user!.email,
+      username: user!.username,
+    },
+  });
+};
+
 const authService = {
   register,
   login,
   refresh,
+  getMe,
 };
 
 export default authService;
