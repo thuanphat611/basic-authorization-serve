@@ -19,9 +19,14 @@ const loginSchema = Joi.object({
   password: Joi.string().required(),
 });
 
+const refreshSchema = Joi.object({
+  refreshToken: Joi.string().required(),
+});
+
 const authValidator = {
   registerSchema,
   loginSchema,
+  refreshSchema,
 };
 
 export default authValidator;

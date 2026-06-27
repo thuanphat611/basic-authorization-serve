@@ -10,6 +10,7 @@ import {
   hashPassword,
   hashToken,
   verifyPassword,
+  verifyRefreshToken,
 } from '@utils/index.js';
 
 interface RegisterParams {
@@ -115,9 +116,71 @@ const login = async (email: string, password: string, userAgent?: userAgentInfo)
   });
 };
 
+const refresh = async (refreshToken: string, userAgent: userAgentInfo) => {
+  try {
+    verifyRefreshToken(refreshToken);
+  } catch {
+    return createFailResponse({
+      code: HTTP_STATUS.UNAUTHORIZED,
+      message: 'Invalid refresh token.',
+    });
+  }
+
+  const tokenHash = hashToken(refreshToken);
+  const storedToken = await authRepository.findRefreshToken(tokenHash);
+
+  if (!storedToken) {
+    return createFailResponse({
+      code: HTTP_STATUS.UNAUTHORIZED,
+      message: 'Invalid refresh token.',
+    });
+  }
+
+  if (storedToken.expiresAt < new Date()) {
+    return createFailResponse({
+      code: HTTP_STATUS.UNAUTHORIZED,
+      message: 'Refresh token expired.',
+    });
+  }
+
+  const user = storedToken.user;
+
+  if (user.status !== USER_STATUS.ACTIVE) {
+    return createFailResponse({
+      code: HTTP_STATUS.FORBIDDEN,
+      message: 'Your account is unavailable.',
+    });
+  }
+
+  const accessToken = generateAccessToken(user.id, user.email);
+  const newRefreshToken = generateRefreshToken(user.id, user.email);
+
+  await authRepository.updateRefreshToken({
+    userId: user.id,
+    tokenHash: hashToken(newRefreshToken),
+    expiresAt: new Date(Date.now() + envConfig.jwt.refreshTokenExpiresIn * 1000),
+    ...userAgent,
+  });
+
+  return createSuccessResponse({
+    code: HTTP_STATUS.OK,
+    message: 'Tokens refreshed successfully.',
+    payload: {
+      accessToken,
+      refreshToken: newRefreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        username: user.username,
+      },
+    },
+  });
+};
+
 const authService = {
   register,
   login,
+  refresh,
 };
 
 export default authService;

@@ -15,6 +15,15 @@ interface SaveRefreshTokenParams {
   browser?: string;
 }
 
+interface UpdateRefreshTokenParams {
+  userId: string;
+  tokenHash: string;
+  expiresAt: Date;
+  deviceName?: string;
+  deviceOs?: string;
+  browser?: string;
+}
+
 const findUserByEmail = async (email: string) => {
   return prisma.user.findUnique({
     where: {
@@ -60,7 +69,7 @@ const saveRefreshToken = async ({
   deviceOs,
   browser,
 }: SaveRefreshTokenParams) => {
-  const existing = await prisma.refreshToken.findFirst({
+  const existing = await prisma.refreshToken.findUnique({
     where: {
       userId,
     },
@@ -94,12 +103,48 @@ const saveRefreshToken = async ({
   });
 };
 
+const findRefreshToken = async (tokenHash: string) => {
+  return prisma.refreshToken.findUnique({
+    where: {
+      tokenHash,
+    },
+    include: {
+      user: true,
+    },
+  });
+};
+
+const updateRefreshToken = async ({
+  userId,
+  tokenHash,
+  expiresAt,
+  deviceName,
+  deviceOs,
+  browser,
+}: UpdateRefreshTokenParams) => {
+  return prisma.refreshToken.update({
+    where: {
+      userId,
+    },
+    data: {
+      tokenHash,
+      expiresAt,
+      deviceName,
+      deviceOs,
+      browser,
+      lastUsedAt: new Date(),
+    },
+  });
+};
+
 const authRepository = {
   findUserByEmail,
   findUserByUsername,
   createUser,
   updateLastLogin,
   saveRefreshToken,
+  findRefreshToken,
+  updateRefreshToken,
 };
 
 export default authRepository;

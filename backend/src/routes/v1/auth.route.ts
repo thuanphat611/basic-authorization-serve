@@ -14,4 +14,10 @@ router.post(
 
 router.post('/login', validateRequestMiddleware(authValidator.loginSchema), authController.login);
 
+router.post(
+  '/refresh',
+  validateRequestMiddleware(authValidator.refreshSchema),
+  authController.refresh,
+);
+
 export default router;

@@ -25,9 +25,21 @@ const login = async (req: Request, res: Response, next: NextFunction): Promise<v
   }
 };
 
+const refresh = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userAgent = getDeviceInfo(req.headers['user-agent']);
+    const response = await authService.refresh(req.body.refreshToken, userAgent);
+
+    res.status(response.code).json(response.body);
+  } catch (error) {
+    next(error);
+  }
+};
+
 const authController = {
   register,
   login,
+  refresh,
 };
 
 export default authController;
