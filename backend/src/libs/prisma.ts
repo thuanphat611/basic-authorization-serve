@@ -1,9 +1,9 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../../generated/prisma';
+import { PrismaClient } from '../../generated/prisma/client.js';
 
 import { envConfig } from '../config/index.js';
 
-const global = globalThis as {
+const globalForPrisma = globalThis as {
   prisma?: PrismaClient;
 };
 
@@ -12,14 +12,14 @@ const adapter = new PrismaPg({
 });
 
 const prisma =
-  global.prisma ??
+  globalForPrisma.prisma ??
   new PrismaClient({
     adapter,
     log: envConfig.nodeEnv === 'development' ? ['query', 'warn', 'error'] : ['error'],
   });
 
 if (envConfig.nodeEnv !== 'production') {
-  global.prisma = prisma;
+  globalForPrisma.prisma = prisma;
 }
 
 export default prisma;
