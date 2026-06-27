@@ -42,11 +42,25 @@ const getMe = async (req: Request, res: Response) => {
   res.status(response.code).json(response.body);
 };
 
+const forgotPassword = async (req: Request, res: Response) => {
+  const response = await authService.forgotPassword(req.body.email);
+
+  res.status(response.code).json(response.body);
+};
+
+const resetPassword = async (req: Request, res: Response) => {
+  const response = await authService.resetPassword(req.body.token, req.body.password);
+
+  res.status(response.code).json(response.body);
+};
+
 const authController = {
   register,
   login,
   refresh,
   getMe,
+  forgotPassword,
+  resetPassword,
 };
 
 export default authController;

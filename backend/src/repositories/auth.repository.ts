@@ -24,6 +24,12 @@ interface UpdateRefreshTokenParams {
   browser?: string;
 }
 
+interface SavePasswordResetTokenParams {
+  userId: string;
+  tokenHash: string;
+  expiresAt: Date;
+}
+
 const findUserByEmail = async (email: string) => {
   return prisma.user.findUnique({
     where: {
@@ -103,6 +109,14 @@ const saveRefreshToken = async ({
   });
 };
 
+const deleteRefreshToken = async (userId: string) => {
+  return prisma.refreshToken.deleteMany({
+    where: {
+      userId,
+    },
+  });
+};
+
 const findRefreshToken = async (tokenHash: string) => {
   return prisma.refreshToken.findUnique({
     where: {
@@ -145,6 +159,60 @@ const getUserById = async (userId: string) => {
   });
 };
 
+const savePasswordResetToken = async ({
+  userId,
+  tokenHash,
+  expiresAt,
+}: SavePasswordResetTokenParams) => {
+  return prisma.passwordResetToken.upsert({
+    where: {
+      userId,
+    },
+
+    update: {
+      tokenHash,
+      expiresAt,
+    },
+
+    create: {
+      userId,
+      tokenHash,
+      expiresAt,
+    },
+  });
+};
+
+const findPasswordResetToken = async (tokenHash: string) => {
+  return prisma.passwordResetToken.findUnique({
+    where: {
+      tokenHash,
+    },
+
+    include: {
+      user: true,
+    },
+  });
+};
+
+const deletePasswordResetToken = async (userId: string) => {
+  return prisma.passwordResetToken.delete({
+    where: {
+      userId,
+    },
+  });
+};
+
+const updatePassword = async (userId: string, passwordHash: string) => {
+  return prisma.user.update({
+    where: {
+      id: userId,
+    },
+    data: {
+      passwordHash,
+    },
+  });
+};
+
 const authRepository = {
   findUserByEmail,
   findUserByUsername,
@@ -154,6 +222,11 @@ const authRepository = {
   saveRefreshToken,
   findRefreshToken,
   updateRefreshToken,
+  savePasswordResetToken,
+  findPasswordResetToken,
+  deletePasswordResetToken,
+  updatePassword,
+  deleteRefreshToken,
 };
 
 export default authRepository;

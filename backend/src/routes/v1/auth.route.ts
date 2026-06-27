@@ -22,4 +22,16 @@ router.post(
 
 router.get('/me', authMiddleware, authController.getMe);
 
+router.post(
+  '/forgot-password',
+  validateRequestMiddleware(authValidator.forgotPasswordSchema),
+  authController.forgotPassword,
+);
+
+router.post(
+  '/reset-password',
+  validateRequestMiddleware(authValidator.resetPasswordSchema),
+  authController.resetPassword,
+);
+
 export default router;

@@ -6,12 +6,15 @@ import {
   createFailResponse,
   createSuccessResponse,
   generateAccessToken,
+  generateRandomToken,
   generateRefreshToken,
   hashPassword,
   hashToken,
   verifyPassword,
   verifyRefreshToken,
 } from '@utils/index.js';
+
+import { emailService } from './index.js';
 
 interface RegisterParams {
   email: string;
@@ -190,11 +193,60 @@ const getMe = async (userId: string) => {
   });
 };
 
+const forgotPassword = async (email: string) => {
+  const user = await authRepository.findUserByEmail(email);
+
+  if (!user) {
+    return createSuccessResponse({
+      message: 'A password reset link has been sent to the provided email address.',
+    });
+  }
+
+  const token = generateRandomToken();
+
+  await authRepository.savePasswordResetToken({
+    userId: user.id,
+    tokenHash: hashToken(token),
+    expiresAt: new Date(Date.now() + envConfig.passwordResetExpiresIn * 1000),
+  });
+
+  await emailService.sendPasswordResetEmail(user.email, token);
+
+  return createSuccessResponse({
+    message: 'A password reset link has been sent to the provided email address.',
+  });
+};
+
+const resetPassword = async (token: string, password: string) => {
+  const hashed = hashToken(token);
+
+  const reset = await authRepository.findPasswordResetToken(hashed);
+
+  if (!reset || reset.expiresAt < new Date()) {
+    return createFailResponse({
+      code: HTTP_STATUS.BAD_REQUEST,
+      message: 'Invalid or expired reset token.',
+    });
+  }
+
+  await authRepository.updatePassword(reset.user.id, await hashPassword(password));
+
+  await authRepository.deletePasswordResetToken(reset.user.id);
+
+  await authRepository.deleteRefreshToken(reset.user.id);
+
+  return createSuccessResponse({
+    message: 'Password reset successfully.',
+  });
+};
+
 const authService = {
   register,
   login,
   refresh,
   getMe,
+  forgotPassword,
+  resetPassword,
 };
 
 export default authService;

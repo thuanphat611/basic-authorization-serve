@@ -17,6 +17,21 @@ const schema = Joi.object({
   ACCESS_TOKEN_EXPIRES_IN: Joi.number().required(),
   REFRESH_TOKEN_SECRET: Joi.string().required(),
   REFRESH_TOKEN_EXPIRES_IN: Joi.number().required(),
+
+  SMTP_HOST: Joi.string().hostname().required(),
+  SMTP_PORT: Joi.number().port().required(),
+  SMTP_USER: Joi.string().required(),
+  SMTP_PASSWORD: Joi.string().required(),
+
+  MAIL_FROM: Joi.string().email().required(),
+
+  FRONTEND_URL: Joi.string()
+    .uri({
+      scheme: ['http', 'https'],
+    })
+    .required(),
+
+  PASSWORD_RESET_EXPIRES_IN: Joi.number().positive().default(900),
 }).unknown();
 
 const { value: validatedEnv, error } = schema
@@ -62,6 +77,23 @@ const envConfig = Object.freeze({
     refreshTokenSecret: validatedEnv.REFRESH_TOKEN_SECRET as string,
     refreshTokenExpiresIn: validatedEnv.REFRESH_TOKEN_EXPIRES_IN as number,
   },
+
+  smtp: {
+    host: validatedEnv.SMTP_HOST as string,
+    port: validatedEnv.SMTP_PORT as number,
+    user: validatedEnv.SMTP_USER as string,
+    password: validatedEnv.SMTP_PASSWORD as string,
+  },
+
+  mail: {
+    from: validatedEnv.MAIL_FROM as string,
+  },
+
+  frontend: {
+    url: validatedEnv.FRONTEND_URL as string,
+  },
+
+  passwordResetExpiresIn: validatedEnv.PASSWORD_RESET_EXPIRES_IN as number,
 });
 
 export default envConfig;
