@@ -11,11 +11,7 @@ const schema = Joi.object({
   CORS_ORIGINS: Joi.string().required(),
   CORS_MAX_AGE: Joi.number().default(86400),
 
-  DB_HOST: Joi.string().required(),
-  DB_PORT: Joi.number().port().required().default(5432),
-  DB_NAME: Joi.string().required(),
-  DB_USER: Joi.string().required(),
-  DB_PASSWORD: Joi.string().required(),
+  DATABASE_URL: Joi.string().required(),
 }).unknown();
 
 const { value: validatedEnv, error } = schema
@@ -52,11 +48,7 @@ const envConfig = Object.freeze({
   },
 
   database: {
-    host: validatedEnv.DB_HOST as string,
-    port: validatedEnv.DB_PORT as number,
-    name: validatedEnv.DB_NAME as string,
-    user: validatedEnv.DB_USER as string,
-    password: validatedEnv.DB_PASSWORD as string,
+    url: validatedEnv.DATABASE_URL as string,
   },
 });
 

@@ -14,7 +14,13 @@
     "start": "node dist/server.js",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
-    "format": "prettier . --write"
+    "format": "prettier . --write",
+    "database:migrate": "prisma migrate dev",
+    "database:deploy": "prisma migrate deploy",
+    "database:generate": "prisma generate",
+    "database:studio": "prisma studio",
+    "database:reset": "prisma migrate reset",
+    "database:format": "prisma format"
   },
   "devEngines": {
     "packageManager": {
@@ -30,15 +36,13 @@
     ]
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "helmet": "^8.2.0",
     "joi": "^18.2.3",
-    "morgan": "^1.11.0",
-    "pg": "^8.22.0"
+    "morgan": "^1.11.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
