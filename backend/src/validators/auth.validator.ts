@@ -13,8 +13,15 @@ const registerSchema = Joi.object({
   password: Joi.string().min(8).max(100).required(),
 });
 
+const loginSchema = Joi.object({
+  email: Joi.string().email().trim().required(),
+
+  password: Joi.string().required(),
+});
+
 const authValidator = {
   registerSchema,
+  loginSchema,
 };
 
 export default authValidator;

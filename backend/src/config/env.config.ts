@@ -12,6 +12,11 @@ const schema = Joi.object({
   CORS_MAX_AGE: Joi.number().default(86400),
 
   DATABASE_URL: Joi.string().required(),
+
+  ACCESS_TOKEN_SECRET: Joi.string().required(),
+  ACCESS_TOKEN_EXPIRES_IN: Joi.number().required(),
+  REFRESH_TOKEN_SECRET: Joi.string().required(),
+  REFRESH_TOKEN_EXPIRES_IN: Joi.number().required(),
 }).unknown();
 
 const { value: validatedEnv, error } = schema
@@ -49,6 +54,13 @@ const envConfig = Object.freeze({
 
   database: {
     url: validatedEnv.DATABASE_URL as string,
+  },
+
+  jwt: {
+    accessTokenSecret: validatedEnv.ACCESS_TOKEN_SECRET as string,
+    accessTokenExpiresIn: validatedEnv.ACCESS_TOKEN_EXPIRES_IN as number,
+    refreshTokenSecret: validatedEnv.REFRESH_TOKEN_SECRET as string,
+    refreshTokenExpiresIn: validatedEnv.REFRESH_TOKEN_EXPIRES_IN as number,
   },
 });
 

@@ -1,15 +1,27 @@
+import { envConfig } from '@config/index.js';
 import { authRepository } from '@repositories/index.js';
 import {
   HTTP_STATUS,
+  USER_STATUS,
   createFailResponse,
   createSuccessResponse,
+  generateAccessToken,
+  generateRefreshToken,
   hashPassword,
+  hashToken,
+  verifyPassword,
 } from '@utils/index.js';
 
 interface RegisterParams {
   email: string;
   username: string;
   password: string;
+}
+
+interface userAgentInfo {
+  deviceName?: string;
+  deviceOs?: string;
+  browser?: string;
 }
 
 const register = async ({ email, username, password }: RegisterParams) => {
@@ -50,8 +62,62 @@ const register = async ({ email, username, password }: RegisterParams) => {
   });
 };
 
+const login = async (email: string, password: string, userAgent?: userAgentInfo) => {
+  const user = await authRepository.findUserByEmail(email);
+
+  if (!user) {
+    return createFailResponse({
+      code: HTTP_STATUS.UNAUTHORIZED,
+      message: 'Invalid email or password.',
+    });
+  }
+
+  if (user.status !== USER_STATUS.ACTIVE) {
+    return createFailResponse({
+      code: HTTP_STATUS.FORBIDDEN,
+      message: 'Your account is unavailable.',
+    });
+  }
+
+  const passwordCorrect = await verifyPassword(password, user.passwordHash);
+
+  if (!passwordCorrect) {
+    return createFailResponse({
+      code: HTTP_STATUS.UNAUTHORIZED,
+      message: 'Invalid email or password.',
+    });
+  }
+
+  const accessToken = generateAccessToken(user.id, user.email);
+  const refreshToken = generateRefreshToken(user.id, user.email);
+
+  await authRepository.saveRefreshToken({
+    userId: user.id,
+    tokenHash: hashToken(refreshToken),
+    expiresAt: new Date(Date.now() + envConfig.jwt.refreshTokenExpiresIn * 1000),
+    ...userAgent,
+  });
+
+  await authRepository.updateLastLogin(user.id);
+
+  return createSuccessResponse({
+    code: HTTP_STATUS.OK,
+    message: 'Login successful.',
+    payload: {
+      accessToken,
+      refreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        username: user.username,
+      },
+    },
+  });
+};
+
 const authService = {
   register,
+  login,
 };
 
 export default authService;

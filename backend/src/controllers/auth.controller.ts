@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 
 import { authService } from '@services/index.js';
+import { getDeviceInfo } from '@utils/index.js';
 
 const register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
@@ -12,8 +13,21 @@ const register = async (req: Request, res: Response, next: NextFunction): Promis
   }
 };
 
+const login = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const { email, password } = req.body;
+    const userAgent = getDeviceInfo(req.headers['user-agent']);
+    const response = await authService.login(email, password, userAgent);
+
+    res.status(response.code).json(response.body);
+  } catch (error) {
+    next(error);
+  }
+};
+
 const authController = {
   register,
+  login,
 };
 
 export default authController;

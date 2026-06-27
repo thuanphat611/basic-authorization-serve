@@ -12,3 +12,9 @@ export const HTTP_STATUS = {
 
   INTERNAL_SERVER_ERROR: 500,
 } as const;
+
+export const USER_STATUS = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  SUSPENDED: 'SUSPENDED',
+} as const;

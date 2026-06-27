@@ -12,4 +12,6 @@ router.post(
   authController.register,
 );
 
+router.post('/login', validateRequestMiddleware(authValidator.loginSchema), authController.login);
+
 export default router;
