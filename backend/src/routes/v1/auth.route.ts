@@ -34,4 +34,11 @@ router.post(
   authController.resetPassword,
 );
 
+router.post(
+  '/logout',
+  authMiddleware,
+  validateRequestMiddleware(authValidator.logoutSchema),
+  authController.logout,
+);
+
 export default router;

@@ -240,6 +240,40 @@ const resetPassword = async (token: string, password: string) => {
   });
 };
 
+const logout = async (userId: string, refreshToken: string) => {
+  try {
+    verifyRefreshToken(refreshToken);
+  } catch {
+    return createFailResponse({
+      code: HTTP_STATUS.UNAUTHORIZED,
+      message: 'Invalid refresh token.',
+    });
+  }
+
+  const tokenHash = hashToken(refreshToken);
+
+  const storedToken = await authRepository.findRefreshToken(tokenHash);
+
+  if (!storedToken) {
+    return createSuccessResponse({
+      message: 'Logged out successfully.',
+    });
+  }
+
+  if (storedToken.userId !== userId) {
+    return createFailResponse({
+      code: HTTP_STATUS.UNAUTHORIZED,
+      message: 'Invalid refresh token.',
+    });
+  }
+
+  await authRepository.deleteRefreshToken(userId);
+
+  return createSuccessResponse({
+    message: 'Logged out successfully.',
+  });
+};
+
 const authService = {
   register,
   login,
@@ -247,6 +281,7 @@ const authService = {
   getMe,
   forgotPassword,
   resetPassword,
+  logout,
 };
 
 export default authService;

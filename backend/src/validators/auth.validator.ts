@@ -33,12 +33,17 @@ const resetPasswordSchema = Joi.object({
   password: Joi.string().min(8).required(),
 });
 
+const logoutSchema = Joi.object({
+  refreshToken: Joi.string().required(),
+});
+
 const authValidator = {
   registerSchema,
   loginSchema,
   refreshSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  logoutSchema,
 };
 
 export default authValidator;

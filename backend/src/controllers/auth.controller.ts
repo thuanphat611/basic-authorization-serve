@@ -54,6 +54,12 @@ const resetPassword = async (req: Request, res: Response) => {
   res.status(response.code).json(response.body);
 };
 
+const logout = async (req: Request, res: Response) => {
+  const response = await authService.logout(req.user!.id, req.body.refreshToken);
+
+  res.status(response.code).json(response.body);
+};
+
 const authController = {
   register,
   login,
@@ -61,6 +67,7 @@ const authController = {
   getMe,
   forgotPassword,
   resetPassword,
+  logout,
 };
 
 export default authController;
